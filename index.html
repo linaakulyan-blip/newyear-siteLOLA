@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Новым Годом!</title>
+    <!-- Подключение шрифта Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #a81300;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Фоновые декорации */
+        .bg-decor {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        /* Леденцы */
+        .candy {
+            position: absolute;
+            width: 170px;
+            height: 320px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+        }
+
+        .candy-tl {
+            top: -15px;
+            left: 15px;
+            transform: rotate(-8deg);
+        }
+
+        .candy-br {
+            bottom: -30px;
+            right: 25px;
+            transform: rotate(22deg) scaleX(-1);
+        }
+
+        /* Звезды */
+        .star {
+            position: absolute;
+            width: 380px;
+            height: 380px;
+        }
+
+        .star-tr { top: -60px; right: -60px; }
+        .star-bl { bottom: -80px; left: -60px; }
+
+        /* --- ПАДАЮЩИЕ СНЕЖИНКИ --- */
+        .snow-container {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3; /* поверх фона, но под кнопками/экранами */
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -30px;
+            color: #ffffff;
+            font-size: 18px;
+            opacity: 0.85;
+            animation: fall linear infinite;
+            will-change: transform;
+            text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) translateX(0px) rotate(0deg);
+            }
+            100% {
+                transform: translateY(110vh) translateX(40px) rotate(360deg);
+            }
+        }
+
+        /* Контейнеры экранов */
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.96);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        /* Заголовки */
+        .subtitle {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 400;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .title {
+            color: #ffffff;
+            font-size: 72px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 50px;
+            line-height: 1;
+        }
+
+        .title-large {
+            color: #ffffff;
+            font-size: 78px;
+            font-weight: 700;
+            margin-bottom: 55px;
+            line-height: 1;
+        }
+
+        /* Кнопки */
+        .buttons-row {
+            display: flex;
+            gap: 55px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-choice {
+            background-color: #6b0000;
+            color: #ffffff;
+            border: none;
+            border-radius: 50px;
+            width: 310px;
+            height: 105px;
+            font-size: 36px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-choice:hover {
+            background-color: #520000;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-choice:active {
+            transform: translateY(1px);
+        }
+
+        .btn-back {
+            margin-top: 50px;
+            background-color: #c47b00;
+            color: #ffffff;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 32px;
+            font-size: 22px;
+            font-weight: 400;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-back:hover {
+            background-color: #a86800;
+            transform: translateY(-2px);
+        }
+
+        .btn-back:active {
+            transform: translateY(1px);
+        }
+
+        /* Экран с открыткой */
+        #screen-card {
+            background-color: #a81300;
+            padding: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            max-height: 92vh;
+            max-width: 92vw;
+        }
+
+        .card-image {
+            max-height: 88vh;
+            max-width: 85vw;
+            width: auto;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: scale(0.85) translateY(20px);
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            display: block;
+        }
+
+        .card-image.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .btn-back-card {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: rgba(107, 0, 0, 0.85);
+            color: #ffffff;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 24px;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s;
+            z-index: 10;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-back-card:hover {
+            background-color: #520000;
+            transform: scale(1.05);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .title, .title-large { font-size: 48px; margin-bottom: 35px; }
+            .subtitle { font-size: 20px; }
+            .btn-choice { width: 260px; height: 85px; font-size: 28px; }
+            .buttons-row { gap: 25px; }
+            .star { width: 220px; height: 220px; }
+            .candy { width: 110px; height: 200px; }
+            .snowflake { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фоновые украшения -->
+    <div class="bg-decor">
+        <!-- Леденец слева сверху -->
+        <svg class="candy candy-tl" viewBox="0 0 120 240" fill="none">
+            <defs>
+                <pattern id="stripes" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                    <rect width="12" height="24" fill="#ff5c5c"/>
+                    <rect x="12" width="12" height="24" fill="#f5f5f5"/>
+                </pattern>
+            </defs>
+            <path d="M30 220 C30 150, 55 100, 55 55 C55 20, 20 20, 20 55" 
+                  stroke="rgba(0,0,0,0.15)" stroke-width="26" stroke-linecap="round" transform="translate(3,3)"/>
+            <path d="M30 220 C30 150, 55 100, 55 55 C55 20, 20 20, 20 55" 
+                  stroke="url(#stripes)" stroke-width="24" stroke-linecap="round"/>
+            <path d="M25 210 C25 150, 48 100, 48 55" 
+                  stroke="rgba(255,255,255,0.25)" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+
+        <!-- Леденец справа снизу -->
+        <svg class="candy candy-br" viewBox="0 0 120 240" fill="none">
+            <defs>
+                <pattern id="stripes2" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+                    <rect width="12" height="24" fill="#ff5c5c"/>
+                    <rect x="12" width="12" height="24" fill="#f5f5f5"/>
+                </pattern>
+            </defs>
+            <path d="M90 220 C90 150, 65 100, 65 55 C65 20, 100 20, 100 55" 
+                  stroke="rgba(0,0,0,0.15)" stroke-width="26" stroke-linecap="round" transform="translate(-3,3)"/>
+            <path d="M90 220 C90 150, 65 100, 65 55 C65 20, 100 20, 100 55" 
+                  stroke="url(#stripes2)" stroke-width="24" stroke-linecap="round"/>
+            <path d="M95 210 C95 150, 72 100, 72 55" 
+                  stroke="rgba(255,255,255,0.25)" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+
+        <!-- Звезда справа сверху -->
+        <svg class="star star-tr" viewBox="0 0 200 200" fill="#ffffff">
+            <polygon points="100,0 115,70 200,30 130,90 200,150 115,115 100,200 85,115 0,150 70,90 0,30 85,70"/>
+        </svg>
+
+        <!-- Звезда слева снизу -->
+        <svg class="star star-bl" viewBox="0 0 200 200" fill="#ffffff">
+            <polygon points="100,0 115,70 200,30 130,90 200,150 115,115 100,200 85,115 0,150 70,90 0,30 85,70"/>
+        </svg>
+    </div>
+
+    <!-- Контейнер для падающих снежинок -->
+    <div class="snow-container" id="snow-container"></div>
+
+    <!-- ЭКРАН 1: Кто ты? -->
+    <div id="screen-role" class="screen active">
+        <div class="subtitle">для начала разберемся</div>
+        <h1 class="title">кто ты?</h1>
+        <div class="buttons-row">
+            <button class="btn-choice" onclick="goToScreen('screen-parent')">родитель</button>
+            <button class="btn-choice" onclick="goToScreen('screen-friend')">друг</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: Родитель -->
+    <div id="screen-parent" class="screen">
+        <h1 class="title-large">родитель</h1>
+        <div class="buttons-row">
+            <button class="btn-choice" onclick="openCard('cards/3-mama.jpg')">мама</button>
+            <button class="btn-choice" onclick="openCard('cards/5-papa.jpg')">папа</button>
+        </div>
+        <button class="btn-back" onclick="goToScreen('screen-role')">← назад</button>
+    </div>
+
+    <!-- ЭКРАН 3: Друг -->
+    <div id="screen-friend" class="screen">
+        <h1 class="title-large">друг</h1>
+        <div class="buttons-row">
+            <button class="btn-choice" onclick="openCard('cards/4-nadya.jpg')">Надя</button>
+            <button class="btn-choice" onclick="openCard('cards/2-slava.jpg')">Слава</button>
+            <button class="btn-choice" onclick="openCard('cards/1-pasha.jpg')">Паша</button>
+        </div>
+        <button class="btn-back" onclick="goToScreen('screen-role')">← назад</button>
+    </div>
+
+    <!-- ЭКРАН 4: Открытка -->
+    <div id="screen-card" class="screen">
+        <div class="card-wrapper">
+            <button class="btn-back-card" onclick="closeCard()">← назад</button>
+            <img id="current-card" class="card-image" src="" alt="Новогодняя открытка">
+        </div>
+    </div>
+
+    <script>
+        let currentScreen = 'screen-role';
+
+        function goToScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            currentScreen = screenId;
+        }
+
+        function openCard(imagePath) {
+            const cardImg = document.getElementById('current-card');
+            cardImg.classList.remove('show');
+            goToScreen('screen-card');
+            cardImg.src = imagePath;
+            setTimeout(() => {
+                cardImg.classList.add('show');
+            }, 50);
+        }
+
+        function closeCard() {
+            const cardImg = document.getElementById('current-card');
+            cardImg.classList.remove('show');
+            setTimeout(() => {
+                goToScreen(currentScreen);
+            }, 150);
+        }
+
+        // --- ГЕНЕРАЦИЯ ПАДАЮЩИХ СНЕЖИНОК ---
+        function createSnowflakes(count = 45) {
+            const container = document.getElementById('snow-container');
+            const symbols = ['❄', '❅', '❆', '•'];
+
+            for (let i = 0; i < count; i++) {
+                const flake = document.createElement('div');
+                flake.classList.add('snowflake');
+
+                // Случайный символ
+                flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+                // Случайные параметры
+                const size = Math.random() * 16 + 10; // от 10 до 26 px
+                const left = Math.random() * 100; // позиция по горизонтали в %
+                const duration = Math.random() * 8 + 6; // от 6 до 14 сек
+                const delay = Math.random() * 10; // задержка старта
+                const opacity = Math.random() * 0.5 + 0.4; // прозрачность 0.4–0.9
+
+                flake.style.left = `${left}%`;
+                flake.style.fontSize = `${size}px`;
+                flake.style.animationDuration = `${duration}s`;
+                flake.style.animationDelay = `-${delay}s`; // отрицательная задержка, чтобы снег уже шел
+                flake.style.opacity = opacity;
+
+                container.appendChild(flake);
+            }
+        }
+
+        // Запускаем снег при загрузке
+        createSnowflakes(50);
+    </script>
+</body>
+</html>
